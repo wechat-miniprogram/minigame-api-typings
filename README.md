@@ -30,6 +30,10 @@ npm install minigame-api-typings
 
 API 的定义文件（`lib.wx.api.d.ts`）是随 [文档](https://developers.weixin.qq.com/minigame/dev/api/) 一起自动生成的，如果发现了 API 接口的定义错误，请提一个 issue 给我们，关于 API 的 PR 将 __不会__ 被接受。
 
+### 贡献者
+
+- [Baran](https://github.com/baranwang)
+
 ### 测试
 
 本定义文件使用 [`tsd`](https://github.com/SamVerschueren/tsd) 进行测试，所有的测试样例放在 `test` 目录下。

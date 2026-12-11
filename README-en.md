@@ -33,6 +33,9 @@ See [CHANGELOG.md](https://github.com/wechat-miniprogram/minigame-api-typings/bl
 
 Definitions of Wechat APIs (`lib.wx.api.d.ts`) are auto-generated together with our [documentations](https://developers.weixin.qq.com/minigame/en/dev/api/), therefore PRs including that file will __not__ be merged. If you found some APIs defined wrongly, create an issue instead.
 
+### Contributors
+
+- [Baran](https://github.com/baranwang)
 
 ### Automated tests
 

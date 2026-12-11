@@ -210,10 +210,17 @@ declare namespace WechatMinigame {
         numberOfChannels: number
         /** 存储在缓存区的PCM数据的采样率（单位为sample/s) */
         sampleRate: number
-        /** [AudioBuffer.copyFromChannel()](https://developers.weixin.qq.com/minigame/dev/api/media/audio/AudioBuffer.copyFromChannel.html)
+        /** [AudioBuffer.copyFromChannel(Float32Array destination, number channelNumber, number startInChannel)](https://developers.weixin.qq.com/minigame/dev/api/media/audio/AudioBuffer.copyFromChannel.html)
          *
          * 从AudioBuffer的指定频道复制到数组终端。 */
-        copyFromChannel(): void
+        copyFromChannel(
+            /** 通道数据复制的目标数组 */
+            destination: Float32Array,
+            /** 当前AudioBuffer的通道号，用于复制通道数据 */
+            channelNumber: number,
+            /** 用于复制数据的可选偏移量 */
+            startInChannel?: number
+        ): void
         /** [AudioBuffer.copyToChannel(Float32Array source, number channelNumber, number startInChannel)](https://developers.weixin.qq.com/minigame/dev/api/media/audio/AudioBuffer.copyToChannel.html)
          *
          * 从指定数组复制样本到audioBuffer的特定通道
@@ -1301,6 +1308,10 @@ source.start()
     }
     /** 按钮的样式 */
     interface CreateGameRecorderShareButtonStyleOption {
+        /** 按钮背景颜色，十六进制颜色值，'transparent'为透明背景。 */
+        backgroundColor?: string
+        /** 按钮圆角大小，单位为逻辑像素。 */
+        borderRadius?: number
         /** 文本的颜色。 */
         color?: string
         /** 文本的字体大小。最小 17，最大 22。 */
@@ -1908,6 +1919,14 @@ CustomAd.offResize(listener) // 需传入与监听时同一个的函数对象
          *
          * 设备二进制接口类型（仅 Android 支持） */
         deviceAbi: string
+        /** 需要基础库： `3.18.2`
+         *
+         * 当前设备是否可折叠 */
+        isFoldable: boolean
+        /** 需要基础库： `3.18.2`
+         *
+         * 当前设备是否为平板 */
+        isTablet: boolean
         /** 需要基础库： `2.30.0`
          *
          * 设备内存大小，单位为 MB */
@@ -4727,7 +4746,7 @@ InnerAudioContext.offWaiting(listener) // 需传入与监听时同一个的函�
         timeout?: number
     }
     interface LoginSuccessCallbackResult {
-        /** 用户登录凭证（有效期五分钟）。开发者需要在开发者服务器后台调用 [code2Session](https://developers.weixin.qq.com/miniprogram/dev/OpenApiDoc/user-login/code2Session.html)，使用 code 换取 openid、unionid、session_key 等信息 */
+        /** 用户登录凭证（有效期五分钟）。开发者需要在开发者服务器后台调用 [code2Session](https://developers.weixin.qq.com/miniprogram/dev/server/API/user-login/api_code2session)，使用 code 换取 openid、unionid、session_key 等信息 */
         code: string
         errMsg: string
     }
@@ -5316,6 +5335,16 @@ InnerAudioContext.offWaiting(listener) // 需传入与监听时同一个的函�
         errCode: number
         /** 错误信息 */
         errMsg: string
+    }
+    interface OnFoldStateChangeListenerResult {
+        /** 手机当前折叠状态
+         *
+         * 可选值：
+         * - 'folded': 折叠状态;
+         * - 'unfolded': 展开状态;
+         * - 'partiallyFolded': 半折叠状态;
+         * - 'unknown': 未知状态; */
+        foldState: 'folded' | 'unfolded' | 'partiallyFolded' | 'unknown'
     }
     interface OnFrameRecordedListenerResult {
         /** 录音分片数据 */
@@ -8018,8 +8047,11 @@ OpenSettingButton.offTap(listener) // 需传入与监听时同一个的函数对
         goodsPrice: number
         /** <b>支付的类型</b>
          *
-         * 不同的支付类型有各自额外要传的附加参数 */
-        mode: string
+         * 不同的支付类型有各自额外要传的附加参数
+         *
+         * 可选值：
+         * - 'goods': 道具直购; */
+        mode: 'goods'
         /** <b>在米大师侧申请的应用id</b>
          *
          * mp-支付基础配置中的offerid */
@@ -8591,6 +8623,14 @@ wx.getSetting({
          *
          * HttpDNS 服务商 Id。 HttpDNS 用法详见 [移动解析HttpDNS](https://developers.weixin.qq.com/minigame/dev/guide/base-ability/HTTPDNS.html) */
         httpDNSServiceId?: string
+        /** 需要基础库： `3.8.9`
+         *
+         * HttpDNS 超时时间。HttpDNS解析时间超过该值时不再走HttpDNS，本次请求将回退到localDNS。默认为 10000 毫秒。 HttpDNS 用法详见 [移动解析HttpDNS](https://developers.weixin.qq.com/minigame/dev/guide/base-ability/HTTPDNS.html) */
+        httpDNSTimeout?: number
+        /** 需要基础库： `3.14.2`
+         *
+         * 是否开启 TCP_NODELAY 模式，开启后将禁用Nagle算法，强制立即发送数据包。 */
+        tcpNoDelay?: boolean
         /** 套接字要连接的超时时间，默认为 2s */
         timeout?: number
     }
@@ -8943,8 +8983,12 @@ session.run({
         activityId?: string
         /** 需要基础库： `3.7.8`
          *
-         * 指定成员的方式 */
-        chooseType?: number
+         * 指定成员的方式
+         *
+         * 可选值：
+         * - 1: 以传入的 participant 为参与者;
+         * - 2: 群内所有成员均为参与者（包括后续加入）; */
+        chooseType?: 1 | 2
         /** 接口调用结束的回调函数（调用成功、失败都会执行） */
         complete?: UpdateShareMenuCompleteCallback
         /** 接口调用失败的回调函数 */
@@ -9548,7 +9592,7 @@ UserInfoButton.offTap(listener) // 需传入与监听时同一个的函数对象
          *
          * 获取所有 OSD marker，要求调 [wx.createVKSession](https://developers.weixin.qq.com/minigame/dev/api/ai/visionkit/wx.createVKSession.html) 时传入的 track.OSD 为 true */
         getAllOSDMarker(): VKMarker[]
-        /** [Array.&lt;Object&gt; VKSession.hitTest(number x, number y, Object reset)](https://developers.weixin.qq.com/minigame/dev/api/ai/visionkit/VKSession.hitTest.html)
+        /** [Array.&lt;Object&gt; VKSession.hitTest(number x, number y, boolean reset)](https://developers.weixin.qq.com/minigame/dev/api/ai/visionkit/VKSession.hitTest.html)
          *
          * 需要基础库： `2.32.1`
          *
@@ -9559,7 +9603,7 @@ UserInfoButton.offTap(listener) // 需传入与监听时同一个的函数对象
             /** 相对视窗的纵坐标，取值范围为 [0, 1]，0 为上边缘，1 为下边缘 */
             y: number,
             /** 是否需要重新识别其他平面，v2 版本不再需要此参数 */
-            reset: IAnyObject
+            reset?: boolean
         ): HitTestRes[]
         /** [VKSession.cancelAnimationFrame(number requestID)](https://developers.weixin.qq.com/minigame/dev/api/ai/visionkit/VKSession.cancelAnimationFrame.html)
          *
@@ -10339,25 +10383,42 @@ audioCtx.close().then(() => {
         createBufferSource(): BufferSourceNode
     }
     /** 一类音频处理模块，不同的Node具备不同的功能，如GainNode(音量调整)等。一个WebAudioContextNode可以通过上下文来创建。
-     * 目前已经支持以下Node：
-     * IIRFilterNode
-     * WaveShaperNode
-     * ConstantSourceNode
-     * ChannelMergerNode
-     * OscillatorNode
-     * GainNode
-     * BiquadFilterNode
-     * PeriodicWaveNode
-     * BufferSourceNode
-     * ChannelSplitterNode
-     * ChannelMergerNode
-     * DelayNode
-     * DynamicsCompressorNode
-     * ScriptProcessorNode
-     * PannerNode
-     * AnalyserNode */
+* 目前已经支持以下Node：
+* IIRFilterNode
+* WaveShaperNode
+* ConstantSourceNode
+* ChannelMergerNode
+* OscillatorNode
+* GainNode
+* BiquadFilterNode
+* PeriodicWaveNode
+* BufferSourceNode
+* ChannelSplitterNode
+* ChannelMergerNode
+* DelayNode
+* DynamicsCompressorNode
+* ScriptProcessorNode
+* PannerNode
+* AnalyserNode
+*
+* **创建一个GainNode**
+*
+* ```js
+let ctx = wx.createWebAudioContext()
+const gainNode = ctx.createGain()
+``` */
     interface WebAudioContextNode {}
     interface WindowInfo {
+        /** 需要基础库： `3.18.2`
+         *
+         * 当前设备的折叠状态
+         *
+         * 可选值：
+         * - 'folded': 折叠状态;
+         * - 'unfolded': 展开状态;
+         * - 'partiallyFolded': 半折叠状态;
+         * - 'unknown': 未知状态; */
+        foldState: 'folded' | 'unfolded' | 'partiallyFolded' | 'unknown'
         /** 设备像素比 */
         pixelRatio: number
         /** 在竖屏正方向下的安全区域。部分机型没有安全区域概念，也不会返回 safeArea 字段，开发者需自行兼容。 */
@@ -10412,7 +10473,20 @@ worker.terminate()
 * **示例代码**
 *
 * ```js
-// game.js
+// 小程序 app.js
+const worker = wx.createWorker('workers/index.js', {
+  useExperimentalWorker: true
+})
+
+const cameraContext = wx.createCameraContext()
+const cameraFrameListener = cameraContext.onCameraFrame(function() {})
+cameraFrameListener.start({
+  worker: worker
+})
+```
+*
+* ```js
+// 小游戏 game.js
 const worker = wx.createWorker('workers/index.js', {
   useExperimentalWorker: true
 })
@@ -13176,7 +13250,7 @@ GameServerManager.offSyncFrame(listener) // 需传入与监听时同一个的函
          * 需要基础库： `2.14.4`
          *
          * 开始游戏匹配。在调用 startMatch 之前，需要先调用后台接口 [gamematch.setMatchIdOpenState
-         * ](https://developers.weixin.qq.com/minigame/dev/api-backend/open-api/gamematch/gamematch.setMatchIdOpenState.html) 把 matchId 设置为打开状态。 */
+         * ](https://developers.weixin.qq.com/minigame/dev/api-backend/gamematch/api_gamematch.setmatchidopenstate.html) 把 matchId 设置为打开状态。 */
         startMatch(option: StartMatchOption): Promise<any>
         /** [Promise GameServerManager.startStateService(object object)](https://developers.weixin.qq.com/minigame/dev/api/game-server-manager/GameServerManager.startStateService.html)
          *
@@ -13785,6 +13859,15 @@ logger.report({
             /** 取消的事件名称及其对应的回调函数指针，可缺省，若填写则仅注销该事件名称下的单个回调函数 */
             callback?: (...args: any[]) => any
         ): void
+        /** [PageManager.offClose(function callback)](https://developers.weixin.qq.com/minigame/dev/api/open-api/openlink/PageManager.offClose.html)
+         *
+         * 需要基础库： `3.18.2`
+         *
+         * 取消监听统一关闭回调。 */
+        offClose(
+            /** 要取消的回调函数指针，可缺省，若缺省则取消该事件下所有监听 */
+            callback?: (...args: any[]) => any
+        ): void
         /** [PageManager.on(string eventName, function callback)](https://developers.weixin.qq.com/minigame/dev/api/open-api/openlink/PageManager.on.html)
          *
          * 需要基础库： `3.6.7`
@@ -13794,6 +13877,36 @@ logger.report({
             /** 事件名称，由渠道获得需要监听的事件名称 */
             eventName: string,
             /** 发生某种事件时的回调函数指针 */
+            callback: (...args: any[]) => any
+        ): void
+        /** [PageManager.onClose(function callback)](https://developers.weixin.qq.com/minigame/dev/api/open-api/openlink/PageManager.onClose.html)
+*
+* 需要基础库： `3.18.2`
+*
+* 监听统一关闭回调。当 openlink 对应的页面关闭、或用户从该页面回到小游戏时触发，所有页面类型使用同一个回调方法与同一种数据结构。
+*
+* **示例代码**
+*
+* ```js
+const pageManager = wx.createPageManager();
+
+// 监听需在 show() 之前注册
+pageManager.onClose((res) => {
+  // res?.data：目标页面回传的业务数据，没有回传时不存在
+  console.log(res?.data);
+});
+
+pageManager.show({
+  openlink: 'xxxxxxx-xxxxxx', // 由不同渠道获得的OPENLINK值
+});
+```
+*
+* **注意事项**
+*
+* - 回调参数通常为对象，业务数据统一放在 `res.data` 中，没有回传数据时为 `{}`，建议使用 `res?.data` 读取；用户主动关闭页面同样会触发该回调。
+* - 监听需在 `show()` 之前注册；若回调始终未触发，请确认该 openlink 是否已开通事件通信权限，或联系对应渠道确认。 */
+        onClose(
+            /** 关闭回调函数，参数为 Object：业务数据在 `res.data` 中；没有回传数据时回调参数为 `{}`（即 `res.data` 不存在），建议使用 `res?.data` 读取。 */
             callback: (...args: any[]) => any
         ): void
         /** [Promise PageManager.load(Object object)](https://developers.weixin.qq.com/minigame/dev/api/open-api/openlink/PageManager.load.html)
@@ -14520,7 +14633,7 @@ scenePerformanceManager.setData({
          *   | 40097 | 参数错误，请检查订单 id 是否传对  |
          *   | 606662 | 606662 表示当前用户非收礼人  |
          *
-         *   errCode不为0代表订单拉取失败，常见的错误码可见 [链接](https://developers.weixin.qq.com/doc/channels/API/basics/commErrCode.html) */
+         *   errCode不为0代表订单拉取失败，常见的错误码可见 [链接](https://developers.weixin.qq.com/doc/channels/dev_before/base/commErrCode.html) */
         getOrderInfo(): Promise<OrderInfo>
         /** [Promise<Object> StoreGift.open()](https://developers.weixin.qq.com/minigame/dev/api/open-api/store-gift/StoreGift.open.html)
          *
@@ -18686,6 +18799,24 @@ wx.offError(listener) // 需传入与监听时同一个的函数对象
             /** onError 传入的监听函数。不传此参数则移除所有监听函数。 */
             listener?: WxOffErrorCallback
         ): void
+        /** [wx.offFoldStateChange(function listener)](https://developers.weixin.qq.com/minigame/dev/api/base/system/wx.offFoldStateChange.html)
+*
+* 需要基础库： `3.18.2`
+*
+* 移除手机折叠状态变化事件的监听函数
+*
+* **示例代码**
+*
+* ```js
+const listener = function (res) { console.log(res) }
+
+wx.onFoldStateChange(listener)
+wx.offFoldStateChange(listener) // 需传入与监听时同一个的函数对象
+``` */
+        offFoldStateChange(
+            /** onFoldStateChange 传入的监听函数。不传此参数则移除所有监听函数。 */
+            listener?: OffFoldStateChangeCallback
+        ): void
         /** [wx.offGyroscopeChange(function listener)](https://developers.weixin.qq.com/minigame/dev/api/device/gyroscope/wx.offGyroscopeChange.html)
 *
 * 需要基础库： `2.9.3`
@@ -19576,6 +19707,26 @@ wx.onDirectAdStatusChange(res => {
         onError(
             /** 全局错误事件的监听函数 */
             listener: WxOnErrorCallback
+        ): void
+        /** [wx.onFoldStateChange(function listener)](https://developers.weixin.qq.com/minigame/dev/api/base/system/wx.onFoldStateChange.html)
+*
+* 需要基础库： `3.18.2`
+*
+* 监听手机折叠状态变化事件。
+*
+* **示例代码**
+*
+* ```js
+const handler = function (res) {
+  console.log(res.foldState)
+}
+
+wx.onFoldStateChange(handler)
+wx.offFoldStateChange(handler)
+``` */
+        onFoldStateChange(
+            /** 手机折叠状态变化事件的监听函数 */
+            listener: OnFoldStateChangeCallback
         ): void
         /** [wx.onGamepadConnected(function listener)](https://developers.weixin.qq.com/minigame/dev/api/device/gamepad/wx.onGamepadConnected.html)
          *
@@ -20538,7 +20689,7 @@ wx.reportMonitor('1', 1)
 *
 * 需要基础库： `2.10.0`
 *
-* 小程序测速上报。使用前，需要在小程序管理后台配置。 详情参见[小程序测速](https://developers.weixin.qq.com/miniprogram/dev/framework/performanceReport/)指南。
+* 小程序测速上报。使用前，需要在小程序管理后台配置。 详情参见[小程序测速](https://developers.weixin.qq.com/miniprogram/analysis/wedata/data/performancetest.html)指南。
 *
 * **示例代码**
 *
@@ -23141,6 +23292,10 @@ wx.writeBLECharacteristicValue({
     ) => void
     /** onEnded 传入的监听函数。不传此参数则移除所有监听函数。 */
     type OffEndedCallback = (res: GeneralCallbackResult) => void
+    /** onFoldStateChange 传入的监听函数。不传此参数则移除所有监听函数。 */
+    type OffFoldStateChangeCallback = (
+        result: OnFoldStateChangeListenerResult
+    ) => void
     /** onGameEnd 传入的监听函数。不传此参数则移除所有监听函数。 */
     type OffGameEndCallback = (result: OnGameEndListenerResult) => void
     /** onGameStart 传入的监听函数。不传此参数则移除所有监听函数。 */
@@ -23394,6 +23549,10 @@ wx.writeBLECharacteristicValue({
         result: GameServerManagerOnDisconnectListenerResult
     ) => void
     type OnEndedCallback = (res: GeneralCallbackResult) => void
+    /** 手机折叠状态变化事件的监听函数 */
+    type OnFoldStateChangeCallback = (
+        result: OnFoldStateChangeListenerResult
+    ) => void
     /** 已录制完指定帧大小的文件事件的监听函数 */
     type OnFrameRecordedCallback = (
         result: OnFrameRecordedListenerResult
